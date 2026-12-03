@@ -1,0 +1,368 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16a34a">
+<title>Attendance</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f3f4f6;color:#111}
+.wrap{max-width:560px;margin:auto;padding:14px}
+h1{font-size:21px;margin:6px 0 10px}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:12px;font-size:19px;font-weight:700;color:#fff;margin:8px 0;text-align:center;text-decoration:none;cursor:pointer}
+.P{background:#16a34a}.L{background:#ca8a04}.A{background:#dc2626}.E{background:#4f46e5}.G{background:#6b7280}.B{background:#2563eb}
+input,select{font-size:18px;padding:12px;width:100%;margin:6px 0;border-radius:10px;border:1px solid #ccc;background:#fff}
+label{font-size:15px;color:#444}
+.big{font-size:32px;font-weight:800;text-align:center;margin:18px 0 6px;word-break:break-word}
+.sub{text-align:center;color:#555;margin-bottom:6px}
+.bar{height:8px;background:#ddd;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar div{height:100%;background:#2563eb;width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.row .n{flex:1;font-size:17px;word-break:break-word}
+.chips{display:flex;gap:5px}
+.chip{border:0;border-radius:9px;width:44px;height:44px;font-size:16px;font-weight:700;color:#fff;opacity:.28;cursor:pointer}
+.chip.on{opacity:1;outline:3px solid #0003}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:7px 4px;text-align:center;border-bottom:1px solid #eee}
+td:first-child,th:first-child{text-align:left;word-break:break-word}
+.low{background:#fee2e2}.perfect{background:#dcfce7}
+.msg{color:#b91c1c;text-align:center;margin:6px 0;min-height:1em}
+.view{display:none}
+#syncbar{position:fixed;left:0;right:0;bottom:0;padding:7px 10px;font-size:14px;text-align:center;background:#fff;border-top:1px solid #ddd;display:none;color:#555}
+#syncbar.bad{color:#b91c1c;background:#fee2e2}
+body{padding-bottom:40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="v-login" class="view">
+  <h1>Attendance</h1>
+  <div class="card">
+    <div id="api-box" style="display:none">
+      <label>Server address (once only - it starts with https:// and ends with /exec)</label>
+      <input id="api" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <label>PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <button class="btn B" onclick="login()">Enter</button>
+    <div class="msg" id="login-err"></div>
+  </div>
+</div>
+
+<div id="v-home" class="view">
+  <h1>Attendance</h1>
+  <div class="card">
+    <label>Date</label><input type="date" id="date">
+    <label>Session</label>
+    <select id="session"><option>Training</option><option>Match</option><option>Meeting</option></select>
+    <label><input type="checkbox" id="only" checked style="width:auto;margin-right:8px">Only players not marked yet</label>
+    <button class="btn P" onclick="startQuick()">One by one</button>
+    <button class="btn G" onclick="startList()">List of all players</button>
+  </div>
+  <div class="card">
+    <label>Monthly report</label><input type="month" id="ym">
+    <button class="btn B" onclick="startReport()">Show the report</button>
+  </div>
+  <div class="msg" id="home-err"></div>
+</div>
+
+<div id="v-quick" class="view">
+  <h1 id="q-title"></h1>
+  <div id="quick">
+    <div class="card">
+      <div class="sub" id="prog"></div><div class="bar"><div id="fill"></div></div>
+      <div class="big" id="name" dir="auto">...</div><div class="sub" id="cur"></div>
+      <div class="msg" id="q-err"></div>
+      <button class="btn P" onclick="pick('Present')">Present</button>
+      <button class="btn L" onclick="pick('Late')">Late</button>
+      <button class="btn A" onclick="pick('Absent')">Absent</button>
+      <button class="btn E" onclick="pick('Excused')">Excused</button>
+      <div class="two"><button class="btn G" onclick="back()">&lt; Back</button><button class="btn G" onclick="skip()">Skip &gt;</button></div>
+    </div>
+  </div>
+  <div id="end" style="display:none"><div class="card"><div class="big">Done</div><div class="sub" id="sum"></div>
+    <button class="btn B" onclick="startList()">See the list</button><button class="btn G" onclick="go('home')">Home</button></div></div>
+</div>
+
+<div id="v-list" class="view">
+  <h1 id="l-title"></h1>
+  <div class="card"><div class="sub" id="counts"></div><div class="msg" id="l-err"></div>
+    <div class="sub">P present &nbsp; L late &nbsp; A absent &nbsp; E excused &nbsp; (tap again to clear)</div>
+    <div id="rows"></div></div>
+  <button class="btn P" id="rest-btn" onclick="rest()">Mark the rest Present</button>
+  <button class="btn G" onclick="go('home')">Home</button>
+</div>
+
+<div id="v-report" class="view">
+  <h1>Attendance report</h1>
+  <div class="card" id="r-sum"></div>
+  <div class="card"><table id="r-table"></table></div>
+  <button class="btn G" onclick="go('home')">Home</button>
+</div>
+
+</div>
+<div id="syncbar"></div>
+<script>
+// The server address (the web app link that ends with /exec) can come from three places - you need only ONE of them:
+//   1) a link to this page ending with   #api=THE_ADDRESS   (open it once on each phone - the phone remembers it)
+//   2) the box "Server address" that appears on the PIN screen when the address is missing
+//   3) this line (optional - you can leave it as it is)
+var API_URL = 'PASTE_THE_WEB_APP_URL_HERE';
+try { var savedApi = localStorage.getItem('att_api'); if (savedApi) { API_URL = savedApi; } } catch (e) {}
+(function () {
+  var m = String(location.hash || '').match(/^#api=(.+)$/);
+  if (!m) { return; }
+  var addr = decodeURIComponent(m[1]).trim();
+  if (addr.indexOf('https://') === 0) {
+    API_URL = addr;
+    try { localStorage.setItem('att_api', addr); } catch (e) {}
+  }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}   // the address disappears from the bar
+})();
+function hasApi() { return String(API_URL).indexOf('https://') === 0; }
+
+var PIN = '';
+try { PIN = localStorage.getItem('att_pin') || ''; } catch (e) {}
+var ctx = {date: '', session: ''}, queue = [], qi = 0, busy = false, players = [];
+
+function $(id) { return document.getElementById(id); }
+
+// Every call goes to the Google Apps Script address as one POST (text/plain, so the browser sends no pre-check).
+function post(api, data) {
+  if (!hasApi()) { return Promise.reject(new Error('No address')); }
+  data = data || {};
+  data.api = api;
+  if (data.key === undefined) { data.key = PIN; }
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'},
+    body: JSON.stringify(data)
+  }).then(function (r) { return r.json(); }).then(function (d) {
+    if (d && d.error) { throw new Error(d.error === 'wrong key' ? 'Wrong PIN' : d.error); }
+    return d;
+  });
+}
+function call(fn) {
+  var a = Array.prototype.slice.call(arguments, 1);
+  if (fn === 'uiCheck') {
+    return post('ui_check', {key: a[0]}).then(function () { return true; }).catch(function (e) {
+      if (String(e && e.message).indexOf('Wrong PIN') >= 0) { return false; }
+      throw e;
+    });
+  }
+  if (fn === 'uiSession') { return post('ui_session', {key: a[0], date: a[1], session: a[2]}); }
+  if (fn === 'uiMarkBatch') { return post('ui_mark', {key: a[0], date: a[1], session: a[2], items: a[3]}); }
+  if (fn === 'uiReport') { return post('ui_report', {key: a[0], ym: a[1]}); }
+  return Promise.reject(new Error('Unknown call ' + fn));
+}
+function errText(e) {
+  var m = (e && e.message) ? e.message : String(e);
+  if (m.indexOf('Wrong PIN') >= 0) { return 'Wrong PIN'; }
+  if (m.indexOf('No address') >= 0) { return 'The server address is missing'; }
+  return 'Not saved - check the internet and try again';
+}
+var outbox = [], sending = false, failures = 0, hideTimer = null;
+function showSync(bad) {
+  var bar = $('syncbar');
+  if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+  if (sending || outbox.length) {
+    bar.style.display = 'block';
+    bar.className = bad ? 'bad' : '';
+    bar.textContent = bad ? ('No connection - will keep trying (' + (outbox.length) + ' waiting)') : ('Saving... (' + (outbox.length + (sending ? 1 : 0)) + ')');
+  } else {
+    bar.className = ''; bar.style.display = 'block'; bar.textContent = 'All saved \u2713';
+    hideTimer = setTimeout(function () { bar.style.display = 'none'; }, 2000);
+  }
+}
+function enqueue(id, status) {
+  outbox.push({date: ctx.date, session: ctx.session, id: id, status: status});
+  flush();
+}
+function flush() {
+  if (sending || !outbox.length) { return; }
+  var first = outbox[0], batch = [];
+  while (outbox.length && outbox[0].date === first.date && outbox[0].session === first.session) { batch.push(outbox.shift()); }
+  sending = true; showSync(false);
+  call('uiMarkBatch', PIN, first.date, first.session, batch.map(function (b) { return {id: b.id, status: b.status}; })).then(function () {
+    sending = false; failures = 0; showSync(false); flush();
+  }).catch(function (e) {
+    sending = false; outbox = batch.concat(outbox);
+    if (String(e && e.message).indexOf('Wrong PIN') >= 0) { showSync(true); go('login'); return; }
+    failures++; showSync(true);
+    setTimeout(flush, Math.min(15000, 2000 * failures));
+  });
+}
+window.onbeforeunload = function () { if (sending || outbox.length) { return 'Some marks are still being saved'; } };
+function localCounts() {
+  var c = {Present: 0, Late: 0, Absent: 0, Excused: 0, None: 0};
+  players.forEach(function (p) { c[p.status || 'None']++; });
+  return 'Present ' + c.Present + '  |  Late ' + c.Late + '  |  Absent ' + c.Absent + '  |  Excused ' + c.Excused + '  |  Not marked ' + c.None;
+}
+
+function go(view) {
+  ['login', 'home', 'quick', 'list', 'report'].forEach(function (v) { $('v-' + v).style.display = (v === view) ? 'block' : 'none'; });
+  window.scrollTo(0, 0);
+}
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function today() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+
+function login() {
+  var p = $('pin').value.trim();
+  var typed = ($('api').value || '').trim();
+  if ($('api-box').style.display === 'block' && typed) {
+    if (typed.indexOf('https://') !== 0) { $('login-err').textContent = 'The address must start with https://'; return; }
+    API_URL = typed;
+  }
+  if (!hasApi()) { $('login-err').textContent = 'Paste the server address first'; return; }
+  $('login-err').textContent = 'Checking...';
+  call('uiCheck', p).then(function (ok) {
+    if (!ok) { $('login-err').textContent = 'Wrong PIN'; return; }
+    PIN = p;
+    try { localStorage.setItem('att_pin', p); localStorage.setItem('att_api', API_URL); } catch (e) {}
+    $('login-err').textContent = '';
+    go('home');
+  }).catch(function () {
+    $('login-err').textContent = 'No connection - check the server address and try again';
+    $('api-box').style.display = 'block';
+  });
+}
+
+function readHome() {
+  ctx.date = $('date').value || today();
+  ctx.session = $('session').value;
+}
+
+// ---------------------------------------------------------------- one by one
+function startQuick() {
+  readHome();
+  $('home-err').textContent = 'Loading...';
+  call('uiSession', PIN, ctx.date, ctx.session).then(function (d) {
+    $('home-err').textContent = '';
+    players = d.players;
+    queue = $('only').checked ? d.players.filter(function (p) { return !p.status; }) : d.players.slice();
+    qi = 0;
+    $('q-title').textContent = ctx.session + ' - ' + ctx.date;
+    $('q-err').textContent = '';
+    go('quick');
+    if (!queue.length) { finish(d.players.length ? 'Everyone is already marked.' : 'No players yet - add them in the program on the computer, then sync.'); return; }
+    $('quick').style.display = 'block'; $('end').style.display = 'none';
+    showQ();
+  }).catch(function (e) { $('home-err').textContent = errText(e); if (String(e && e.message).indexOf('Wrong PIN') >= 0) { go('login'); } });
+}
+function showQ() {
+  if (qi >= queue.length) { finish(localCounts()); return; }
+  var p = queue[qi];
+  $('name').textContent = p.name;
+  $('prog').textContent = (qi + 1) + ' of ' + queue.length;
+  $('cur').textContent = p.status ? ('Marked now: ' + p.status) : 'Not marked yet';
+  $('fill').style.width = (qi * 100 / queue.length) + '%';
+}
+function finish(text) {
+  $('quick').style.display = 'none'; $('end').style.display = 'block'; $('sum').textContent = text;
+}
+function pick(status) {
+  if (qi >= queue.length) { return; }
+  var p = queue[qi];
+  p.status = status; qi++;                          // the next name appears at once; the saving happens in the background
+  if (navigator.vibrate) { navigator.vibrate(25); }
+  $('q-err').textContent = '';
+  enqueue(p.id, status);
+  showQ();
+}
+function skip() { if (qi < queue.length) { qi++; showQ(); } }
+function back() { if (qi > 0) { qi--; showQ(); } }
+
+// ---------------------------------------------------------------- list
+function startList() {
+  readHomeIfHome();
+  call('uiSession', PIN, ctx.date, ctx.session).then(function (d) {
+    players = d.players;
+    $('l-title').textContent = ctx.session + ' - ' + ctx.date;
+    $('l-err').textContent = '';
+    renderList(); go('list');
+  }).catch(function (e) { $('home-err').textContent = errText(e); });
+}
+function readHomeIfHome() { if ($('v-home').style.display === 'block') { readHome(); } }
+var ST = [['Present', 'P'], ['Late', 'L'], ['Absent', 'A'], ['Excused', 'E']];
+function renderList() {
+  var box = $('rows'); box.innerHTML = '';
+  var c = {Present: 0, Late: 0, Absent: 0, Excused: 0, None: 0};
+  players.forEach(function (p) {
+    c[p.status || 'None']++;
+    var row = document.createElement('div'); row.className = 'row';
+    var n = document.createElement('div'); n.className = 'n'; n.dir = 'auto'; n.textContent = p.name; row.appendChild(n);
+    var chips = document.createElement('div'); chips.className = 'chips';
+    ST.forEach(function (s) {
+      var b = document.createElement('button'); b.className = 'chip ' + s[1] + (p.status === s[0] ? ' on' : ''); b.textContent = s[1];
+      b.onclick = function () { setMark(p, p.status === s[0] ? null : s[0]); };
+      chips.appendChild(b);
+    });
+    row.appendChild(chips); box.appendChild(row);
+  });
+  $('counts').textContent = 'Present ' + c.Present + '  |  Late ' + c.Late + '  |  Absent ' + c.Absent + '  |  Excused ' + c.Excused + '  |  Not marked ' + c.None;
+}
+function setMark(p, status) {
+  $('l-err').textContent = '';
+  p.status = status; renderList();
+  enqueue(p.id, status);
+}
+var restArmed = false;
+function rest() {                                   // two taps instead of confirm(): pop-ups can be blocked inside the page frame
+  var todo = players.filter(function (p) { return !p.status; });
+  if (!todo.length) { return; }
+  var btn = $('rest-btn');
+  if (!restArmed) {
+    restArmed = true; btn.textContent = 'Tap again: mark ' + todo.length + ' as Present';
+    setTimeout(function () { restArmed = false; btn.textContent = 'Mark the rest Present'; }, 4000);
+    return;
+  }
+  restArmed = false; btn.textContent = 'Mark the rest Present';
+  todo.forEach(function (p) { p.status = 'Present'; enqueue(p.id, 'Present'); });
+  renderList();
+}
+
+// ---------------------------------------------------------------- report
+function startReport() {
+  var ym = $('ym').value || today().slice(0, 7);
+  $('home-err').textContent = 'Loading...';
+  call('uiReport', PIN, ym).then(function (r) {
+    $('home-err').textContent = '';
+    var kinds = {};
+    r.sessions.forEach(function (s) { kinds[s.session] = (kinds[s.session] || 0) + 1; });
+    var kindText = Object.keys(kinds).map(function (k) { return k + ' ' + kinds[k]; }).join(', ');
+    $('r-sum').innerHTML =
+      '<p><b>' + esc(ym) + '</b></p>' +
+      '<p>Sessions: ' + r.sessions.length + (kindText ? ' (' + esc(kindText) + ')' : '') + '</p>' +
+      '<p>Players: ' + r.rows.length + ' &nbsp; Overall attendance: ' + (r.overall === null ? '-' : r.overall + '%') + '</p>' +
+      '<p>Perfect attendance: ' + (esc(r.perfect.join(', ')) || '-') + '</p>' +
+      '<p>Below 75%: ' + (esc(r.low.join(', ')) || '-') + '</p>' +
+      '<p>Most absences: ' + (esc(r.mostAbsent.join(', ')) || '-') + '</p>' +
+      (r.noData.length ? '<p>No attendance recorded: ' + esc(r.noData.join(', ')) + '</p>' : '');
+    var html = '<tr><th>Player</th><th>P</th><th>L</th><th>A</th><th>E</th><th>%</th></tr>';
+    r.rows.forEach(function (x) {
+      var cls = (x.percent !== null && x.percent < 75) ? 'low' : (x.percent === 100 ? 'perfect' : '');
+      html += '<tr class="' + cls + '"><td dir="auto">' + esc(x.name) + '</td><td>' + x.present + '</td><td>' + x.late + '</td><td>' +
+        x.absent + '</td><td>' + x.excused + '</td><td><b>' + (x.percent === null ? '-' : x.percent + '%') + '</b></td></tr>';
+    });
+    $('r-table').innerHTML = html;
+    go('report');
+  }).catch(function (e) { $('home-err').textContent = errText(e); });
+}
+
+// ---------------------------------------------------------------- start
+$('date').value = today();
+$('ym').value = today().slice(0, 7);
+if (!hasApi()) { $('api-box').style.display = 'block'; }
+if (PIN && hasApi()) {
+  call('uiCheck', PIN).then(function (ok) { go(ok ? 'home' : 'login'); }).catch(function () { go('home'); });
+} else {
+  go('login');
+}
+</script>
+</body>
+</html>
