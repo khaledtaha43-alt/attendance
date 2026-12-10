@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,121 +13,148 @@
 <title>Payroll</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f3f4f6;color:#111;padding-bottom:30px}
-.wrap{max-width:640px;margin:auto;padding:14px}
-h1{font-size:21px;margin:6px 0 4px}
-.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
-.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;color:#fff;margin:8px 0;text-align:center;cursor:pointer;background:#2563eb}
-.btn.g{background:#6b7280}.btn.t{background:#0f766e}
-.small{width:auto;display:inline-block;padding:9px 14px;font-size:15px;margin:0 4px 0 0}
-input,select{font-size:17px;padding:11px;width:100%;margin:6px 0;border-radius:10px;border:1px solid #ccc;background:#fff}
-label{font-size:15px;color:#444}
-.msg{color:#b91c1c;text-align:center;margin:6px 0;min-height:1em}
-.sub{color:#555;font-size:14px}
+body{font-family:"Segoe UI",Tahoma,system-ui,Arial,sans-serif;margin:0;background:#f3f6f2;color:#1f2a24;padding-bottom:30px}
+.wrap{max-width:600px;margin:auto;padding:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+h1{font-size:21px;margin:6px 0}
+.small{border:1px solid #dde5dd;background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;color:#14532d;cursor:pointer}
+.card{background:#fff;border:1px solid #dde5dd;border-radius:14px;padding:14px;margin:10px 0}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;color:#fff;background:#15803d;cursor:pointer;margin-top:8px}
+input,select{font-size:18px;padding:12px;width:100%;border-radius:10px;border:1px solid #cfd8cf;background:#fff}
+label{font-size:15px;color:#4b5a50}
+.msg{color:#b91c1c;margin:8px 0;min-height:1.2em;text-align:center}
+.muted{color:#66736b;font-size:14px}
 .view{display:none}
-.bar{display:flex;gap:8px;align-items:center;justify-content:space-between}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.chip{border:1px solid #cbd5e1;background:#fff;border-radius:99px;padding:7px 13px;font-size:15px;cursor:pointer}
-.chip.on{background:#0f766e;color:#fff;border-color:#0f766e}
-.tabs{display:flex;gap:6px;margin:8px 0}
-.tab{flex:1;text-align:center;padding:10px;border-radius:10px;background:#e5e7eb;color:#374151;font-size:15px;cursor:pointer}
-.tab.on{background:#0f766e;color:#fff}
-.tot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tot div{background:#f0fdfa;border-radius:10px;padding:8px 10px}
-.tot b{display:block;font-size:19px}
-.tot span{font-size:13px;color:#555}
-.pcard{background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0;box-shadow:0 1px 3px #0002;border-left:5px solid #0f766e;cursor:pointer}
-.pcard.ab{border-left-color:#dc2626}
-.pcard .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.pcard .n{font-size:17px;font-weight:700;word-break:break-word}
-.pcard .net{font-size:18px;font-weight:800;color:#0f766e;white-space:nowrap}
-.pcard .d{font-size:13px;color:#555;margin-top:2px}
-.pcard .mini{font-size:13px;margin-top:6px;color:#333}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:6px 4px;text-align:center;border-bottom:1px solid #eee}
-td:first-child,th:first-child{text-align:left}
-.fig td:last-child{text-align:right;font-weight:700}
-.fig td:first-child{text-align:left}
-.scroll{overflow-x:auto}
-.grid td,.grid th{min-width:26px;padding:5px 2px;font-size:13px;border:1px solid #eef}
-.grid td.nm{min-width:130px;text-align:left;position:sticky;left:0;background:#fff;font-size:14px}
-.sP{background:#dcfce7}.sL{background:#fef9c3}.sH{background:#ffedd5}.sA{background:#fee2e2}.sE{background:#e0e7ff}.sp{color:#9ca3af}
-.net-row td{font-size:17px;color:#0f766e}
-pre{white-space:pre-wrap;font-size:12px;background:#f8fafc;padding:10px;border-radius:10px;overflow-x:auto}
+.net{font-size:34px;font-weight:800;line-height:1.15}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e5ebe5}
+.row:last-child{border-bottom:0}
+.person{cursor:pointer}
+.person .n{font-size:17px;font-weight:600;word-break:break-word}
+.person .r{font-size:13px;color:#66736b}
+.person .m{font-size:18px;font-weight:700;white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+.chip{flex:none;border:1px solid #dde5dd;background:#fff;border-radius:999px;padding:6px 14px;font-size:15px;cursor:pointer}
+.chip.on{background:#15803d;border-color:#15803d;color:#fff}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.s-Present{background:#dcfce7;color:#166534}.s-Late{background:#fef9c3;color:#854d0e}.s-Partial{background:#ffedd5;color:#9a3412}
+.s-Absent{background:#fee2e2;color:#991b1b}.s-Excused{background:#e0e7ff;color:#3730a3}
+.plus{color:#166534}.minus{color:#b91c1c}
+.check{display:flex;align-items:center;gap:8px;margin-top:10px}
+.check input{width:auto}
+.num{font-variant-numeric:tabular-nums}
+.btn.wa{background:#25d366;color:#fff}
+.btn.gray{background:#6b7280}
+.ok{color:#166534;text-align:center;margin:6px 0;min-height:1.2em}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<div id="v-setup" class="view">
-  <h1>Payroll</h1>
-  <div class="sub">Read only. The data is locked with your payroll password.</div>
+<div id="v-login" class="view">
+  <div class="top"><h1 data-t="title"></h1><button class="small" onclick="toggleLang()" id="lang1"></button></div>
   <div class="card">
-    <div id="api-box" style="display:none">
-      <label>Server address (once only - starts with https:// and ends with /exec)</label>
-      <input id="api" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </div>
-    <div id="pin-box" style="display:none">
-      <label>Staff PIN</label>
-      <input id="pin" type="password" inputmode="numeric" autocomplete="off">
-    </div>
-    <label>Payroll password</label>
-    <input id="pw" type="password" autocomplete="off">
-    <label><input type="checkbox" id="remember" style="width:auto;margin-right:8px">Remember the password on this phone</label>
-    <button class="btn t" onclick="openPayroll()">Open</button>
-    <div class="msg" id="setup-err"></div>
+    <div id="api-box" style="display:none"><label for="api" data-t="api"></label>
+      <input id="api" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" style="margin-bottom:10px"></div>
+    <label for="pin" data-t="pin"></label>
+    <input id="pin" type="password" autocomplete="off">
+    <div class="check"><input type="checkbox" id="remember"><label for="remember" data-t="remember"></label></div>
+    <button class="btn" onclick="login()" data-t="enter"></button>
+    <div class="msg" id="login-err"></div>
   </div>
 </div>
 
 <div id="v-main" class="view">
-  <div class="bar"><h1>Payroll</h1><div><button class="btn g small" onclick="openPayroll(true)">Refresh</button><button class="btn g small" onclick="lock()">Lock</button></div></div>
-  <div class="sub" id="pub"></div>
+  <div class="top"><h1 data-t="title"></h1>
+    <div><button class="small" onclick="toggleLang()" id="lang2"></button> <button class="small" onclick="logout()" data-t="logout"></button></div></div>
   <div class="card">
-    <select id="month" onchange="setMonth()"></select>
-    <input id="q" type="text" placeholder="Search a name or a role" oninput="setQuery()" autocomplete="off">
-    <div class="chips" id="groups"></div>
+    <label for="month" data-t="month"></label>
+    <select id="month" onchange="loadMonth()"></select>
+    <div class="muted" id="updated" style="margin-top:8px"></div>
   </div>
-  <div class="tabs"><div class="tab on" id="tab-pay" onclick="setTab('pay')">Payroll</div><div class="tab" id="tab-att" onclick="setTab('att')">Attendance</div><div class="tab" id="tab-staff" onclick="setTab('staff')">Staff and rates</div></div>
-  <div id="c-pay"></div>
-  <div id="c-att" style="display:none"></div>
-  <div id="c-staff" style="display:none"></div>
+  <div class="msg" id="main-err"></div>
+  <div id="content" style="display:none">
+    <div class="card">
+      <div class="muted" data-t="net"></div>
+      <div class="net num" id="net"></div>
+      <div class="muted num" id="sumline"></div>
+    </div>
+    <input id="q" oninput="render()" data-tp="search">
+    <div class="chips" id="groups"></div>
+    <div class="card" id="list"></div>
+    <button class="btn wa" onclick="shareMonth()" data-t="sharemonth"></button>
+  </div>
+  <div class="card muted" id="empty" style="display:none" data-t="empty"></div>
 </div>
 
-<div id="v-person" class="view">
-  <button class="btn g small" onclick="show('main')">&lt; Back</button>
-  <div id="person"></div>
+<div id="v-emp" class="view">
+  <div class="top"><button class="small" onclick="back()" data-t="back"></button><button class="small" onclick="toggleLang()" id="lang3"></button></div>
+  <div class="card">
+    <div style="font-size:22px;font-weight:800;word-break:break-word" id="e-name"></div>
+    <div class="muted" id="e-sub"></div>
+    <div class="net num" id="e-net" style="margin-top:8px"></div>
+  </div>
+  <div class="card" id="e-fig"></div>
+  <div class="card"><div style="font-weight:700;margin-bottom:4px" data-t="days"></div><div id="e-days"></div></div>
+  <button class="btn wa" onclick="shareEmp()" data-t="sharewa"></button>
+  <button class="btn gray" onclick="copyEmp()" data-t="copy"></button>
+  <div class="ok" id="e-msg"></div>
 </div>
 
 </div>
 <script>
-// The server address (the web app link that ends with /exec): the same one as the attendance pages. A phone that opened
-// them already knows it. Otherwise open this page once with   #api=THE_ADDRESS   at the end, or paste it in the box.
-var API_URL = 'PASTE_THE_WEB_APP_URL_HERE';
-try { var savedApi = localStorage.getItem('att_api'); if (savedApi) { API_URL = savedApi; } } catch (e) {}
+var T = {
+  ar: {title: 'الرواتب', pin: 'الرقم السري (PIN)', enter: 'دخول', remember: 'تذكّر الرقم على هذا الموبايل', checking: 'جارٍ التحقق...',
+       wrong: 'الرقم السري غير صحيح', offline: 'لا يوجد اتصال، حاول مرة أخرى', logout: 'خروج', month: 'الشهر',
+       updated: 'آخر تحديث من الكمبيوتر:', empty: 'لم يصل أي شيء من الكمبيوتر بعد. شغّل البرنامج على الكمبيوتر واضغط «إرسال الآن» في الإعدادات.',
+       net: 'صافي المستحق', employees: 'موظف', deduction: 'الخصم', search: 'بحث بالاسم', all: 'الكل', back: 'رجوع', days: 'الأيام',
+       nodays: 'لا توجد أيام غياب أو تأخير أو إضافي في هذا الشهر.', h: 'س', min: 'دقيقة', late: 'تأخير', deducted: 'خصم', extra: 'إضافي',
+       sched: 'ساعات الجدول', absence: 'ساعات الغياب (خصم)', excused: 'ساعات بعذر', extrah: 'ساعات إضافية', paid: 'الساعات المدفوعة',
+       full: 'الأجر الكامل', ded: 'الخصم', bonus: 'مكافأة', additions: 'إضافات', penalty: 'خصومات أخرى', netl: 'الصافي', note: 'ملاحظة',
+       hourly: 'بالساعة', fixed: 'ثابت', rate: 'سعر الساعة', salary: 'المرتب الثابت', other: 'غير ذلك', loading: 'جارٍ التحميل...',
+       locked: 'محاولات كثيرة خاطئة، حاول بعد 15 دقيقة', error: 'حدث خطأ، حاول مرة أخرى',
+       api: 'عنوان السيرفر (مرة واحدة - يبدأ بـ https:// وينتهي بـ /exec)', needapi: 'الصق عنوان السيرفر أولاً', badapi: 'العنوان لازم يبدأ بـ https://',
+       badconn: 'لا يوجد اتصال. تأكد من عنوان السيرفر ومن الإنترنت', sharewa: 'إرسال على واتساب', copy: 'نسخ الكشف', copied: 'تم النسخ، الصقه في واتساب',
+       sharemonth: 'مشاركة ملخص الشهر على واتساب', stmt: 'كشف مرتب', total: 'الإجمالي', cantcopy: 'تعذّر النسخ على هذا الموبايل'},
+  en: {title: 'Payroll', pin: 'PIN', enter: 'Enter', remember: 'Remember the PIN on this phone', checking: 'Checking...',
+       wrong: 'Wrong PIN', offline: 'No connection, try again', logout: 'Sign out', month: 'Month',
+       updated: 'Last update from the computer:', empty: 'Nothing has arrived from the computer yet. Run the program on the computer and press "Send now" in its Settings.',
+       net: 'Net payable', employees: 'employees', deduction: 'Deduction', search: 'Search by name', all: 'All', back: 'Back', days: 'Days',
+       nodays: 'No absence, lateness or extra hours this month.', h: 'h', min: 'min', late: 'Late', deducted: 'Deducted', extra: 'Extra',
+       sched: 'Schedule hours', absence: 'Absence hours (deducted)', excused: 'Excused hours', extrah: 'Extra hours', paid: 'Paid hours',
+       full: 'Full pay', ded: 'Deduction', bonus: 'Bonus', additions: 'Additions', penalty: 'Other deductions', netl: 'Net', note: 'Note',
+       hourly: 'Hourly', fixed: 'Fixed', rate: 'Hourly rate', salary: 'Fixed salary', other: 'Other', loading: 'Loading...',
+       locked: 'Too many wrong attempts, try again in 15 minutes', error: 'Something went wrong, try again',
+       api: 'Server address (once only - starts with https:// and ends with /exec)', needapi: 'Paste the server address first', badapi: 'The address must start with https://',
+       badconn: 'No connection. Check the server address and the internet', sharewa: 'Send on WhatsApp', copy: 'Copy the statement', copied: 'Copied, paste it in WhatsApp',
+       sharemonth: 'Share the month summary on WhatsApp', stmt: 'Pay statement', total: 'Total', cantcopy: 'Could not copy on this phone'}
+};
+var GROUPS_AR = {'Technical staff': '\u0627\u0644\u062c\u0647\u0627\u0632 \u0627\u0644\u0641\u0646\u064a', 'Court boys': '\u0635\u0628\u064a\u0629 \u0627\u0644\u0645\u0644\u0627\u0639\u0628', 'Admin': '\u0627\u0644\u0625\u062f\u0627\u0631\u064a\u064a\u0646'};
+var STATUS_AR = {Present: '\u062d\u0627\u0636\u0631', Late: '\u0645\u062a\u0623\u062e\u0631', Partial: '\u062c\u0632\u0626\u064a', Absent: '\u063a\u0627\u0626\u0628', Excused: '\u0628\u0639\u0630\u0631'};
+var MONTHS_AR = ['\u064a\u0646\u0627\u064a\u0631', '\u0641\u0628\u0631\u0627\u064a\u0631', '\u0645\u0627\u0631\u0633', '\u0623\u0628\u0631\u064a\u0644', '\u0645\u0627\u064a\u0648', '\u064a\u0648\u0646\u064a\u0648', '\u064a\u0648\u0644\u064a\u0648', '\u0623\u063a\u0633\u0637\u0633', '\u0633\u0628\u062a\u0645\u0628\u0631', '\u0623\u0643\u062a\u0648\u0628\u0631', '\u0646\u0648\u0641\u0645\u0628\u0631', '\u062f\u064a\u0633\u0645\u0628\u0631'];
+var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+// The server address (the web app link of the PAYROLL Google project, ends with /exec). Three ways, you need only one:
+//   1) open this page once with   #api=THE_ADDRESS   at the end of its link   2) type it in the box on the PIN screen   3) this line
+var API_URL = 'PASTE_THE_PAYROLL_WEB_APP_URL_HERE';
+try { var savedApi = localStorage.getItem('pay_api'); if (savedApi) { API_URL = savedApi; } } catch (e) {}
 (function () {
   var m = String(location.hash || '').match(/^#api=(.+)$/);
   if (!m) { return; }
   var addr = decodeURIComponent(m[1]).trim();
   if (addr.indexOf('https://') === 0) {
     API_URL = addr;
-    try { localStorage.setItem('att_api', addr); } catch (e) {}
+    try { localStorage.setItem('pay_api', addr); } catch (e) {}
   }
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
 })();
 function hasApi() { return String(API_URL).indexOf('https://') === 0; }
 
-var S = {snap: null, month: '', group: '', q: '', tab: 'pay', person: null};
-var LETTER = {Present: 'P', Late: 'L', Partial: 'H', Absent: 'A', Excused: 'E'};
-function $(id) { return document.getElementById(id); }
-function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
-function hrs(v) { v = Math.round(Number(v) * 100) / 100; return String(v === Math.floor(v) ? v : v.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')); }
-function money(v) { return Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
-function show(view) {
-  ['setup', 'main', 'person'].forEach(function (v) { $('v-' + v).style.display = (v === view) ? 'block' : 'none'; });
-  window.scrollTo(0, 0);
-}
+var lang = 'ar', PIN = '', months = [], current = {ym: '', rows: []}, group = '', empName = '', lastEmp = null;
+try { lang = localStorage.getItem('pay_lang') || 'ar'; PIN = localStorage.getItem('pay_pin') || ''; } catch (e) {}
 
-// ---------------------------------------------------------------- getting it and opening it
+function $(id) { return document.getElementById(id); }
+function t(k) { return T[lang][k] || k; }
+// Every call goes to the Google address as one POST (text/plain, so the browser sends no pre-check).
 function post(api, data) {
   if (!hasApi()) { return Promise.reject(new Error('No address')); }
   data.api = api;
@@ -137,176 +164,250 @@ function post(api, data) {
       return d;
     });
 }
-function b64(text) {
-  var bin = atob(text), out = new Uint8Array(bin.length);
-  for (var i = 0; i < bin.length; i++) { out[i] = bin.charCodeAt(i); }
-  return out;
+function call(fn) {
+  var a = Array.prototype.slice.call(arguments, 1);
+  if (fn === 'uiPayCheck') {
+    return post('ui_pay_check', {key: a[0]}).then(function () { return true; }).catch(function (e) {
+      if (String(e && e.message).indexOf('Wrong PIN') >= 0) { return false; }
+      throw e;
+    });
+  }
+  if (fn === 'uiPayMonths') { return post('ui_pay_months', {key: a[0]}); }
+  if (fn === 'uiPayMonth') { return post('ui_pay_month', {key: a[0], ym: a[1]}); }
+  if (fn === 'uiPayEmployee') { return post('ui_pay_employee', {key: a[0], ym: a[1], name: a[2]}); }
+  return Promise.reject(new Error('Unknown call ' + fn));
 }
-async function decryptBlob(text, password) {
-  if (typeof DecompressionStream === 'undefined' || !(window.crypto || globalThis.crypto).subtle) { throw new Error('Old browser'); }
-  var blob = JSON.parse(text);
-  var subtle = (window.crypto || globalThis.crypto).subtle;
-  var material = await subtle.importKey('raw', new TextEncoder().encode(String(password).normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
-  var key = await subtle.deriveKey({name: 'PBKDF2', salt: b64(blob.salt), iterations: blob.iter, hash: 'SHA-256'}, material, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
-  var plain;
-  try { plain = await subtle.decrypt({name: 'AES-GCM', iv: b64(blob.iv)}, key, b64(blob.data)); }
-  catch (e) { throw new Error('Wrong password'); }
-  var stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream('deflate'));
-  return JSON.parse(await new Response(stream).text());
+function msgOf(e) { return (e && e.message) ? e.message : String(e); }
+function errText(e) {
+  var m = msgOf(e);
+  if (m.indexOf('Wrong PIN') >= 0) { return t('wrong'); }
+  if (m.indexOf('Too many') >= 0) { return t('locked'); }
+  if (m.indexOf('No address') >= 0) { return t('needapi'); }
+  return t('offline');
 }
-function problem(text) { $('setup-err').textContent = text; show('setup'); }
-async function openPayroll(again) {
-  var pin = (($('pin').value || '').trim()) || localStorage.getItem('staff_pin') || '';
+function money(n) { return Number(n || 0).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2}); }
+function hrs(n) { return String(Number(Number(n || 0).toFixed(2))); }
+function groupName(g) { return lang === 'ar' ? (GROUPS_AR[g] || g) : g; }
+function monthName(ym) { var m = Number(ym.slice(5, 7)) - 1; return (lang === 'ar' ? MONTHS_AR : MONTHS_EN)[m] + ' ' + ym.slice(0, 4); }
+function go(view) {
+  ['login', 'main', 'emp'].forEach(function (v) { $('v-' + v).style.display = (v === view) ? 'block' : 'none'; });
+  window.scrollTo(0, 0);
+}
+
+// ---------------------------------------------------------------- language
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('title');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tp]'), function (el) { el.placeholder = t(el.getAttribute('data-tp')); });
+  ['lang1', 'lang2', 'lang3'].forEach(function (id) { $(id).textContent = lang === 'ar' ? 'English' : '\u0627\u0644\u0639\u0631\u0628\u064a\u0629'; });
+}
+function toggleLang() {
+  lang = lang === 'ar' ? 'en' : 'ar';
+  try { localStorage.setItem('pay_lang', lang); } catch (e) {}
+  applyLang();
+  if (months.length) { fillMonths(); showUpdated(); if (current.rows) { render(); } }      // also when the list is behind the employee page
+  if ($('v-emp').style.display === 'block') { openEmp(empName, true); }
+}
+
+// ---------------------------------------------------------------- login
+function login() {
+  var p = $('pin').value.trim();
   var typed = ($('api').value || '').trim();
   if ($('api-box').style.display === 'block' && typed) {
-    if (typed.indexOf('https://') !== 0) { problem('The address must start with https://'); return; }
+    if (typed.indexOf('https://') !== 0) { $('login-err').textContent = t('badapi'); return; }
     API_URL = typed;
   }
-  var pw = $('pw').value || (again ? (S.pw || '') : '') || localStorage.getItem('payroll_pw') || '';
-  if (!hasApi()) { problem('Paste the server address first'); return; }
-  if (!pin) { problem('Write the staff PIN'); return; }
-  if (!pw) { problem('Write the payroll password'); return; }
-  $('setup-err').textContent = 'Opening...';
-  try {
-    var got = await post('staff_payroll_get', {key: pin});
-    if (!got.chunks || !got.chunks.length) { problem('Nothing was published yet. Press "Publish" in the payroll program on the computer.'); return; }
-    S.snap = await decryptBlob(got.chunks.join(''), pw);
-  } catch (e) {
-    var m = String(e && e.message);
-    if (m.indexOf('Wrong PIN') >= 0) { problem('Wrong staff PIN'); $('pin-box').style.display = 'block'; }
-    else if (m.indexOf('Wrong password') >= 0) { problem('Wrong payroll password'); }
-    else if (m.indexOf('Old browser') >= 0) { problem('This browser is too old. Update Chrome or Safari.'); }
-    else { problem('No connection - check the server address and try again'); $('api-box').style.display = 'block'; }
-    return;
-  }
-  S.pw = pw;
-  try {
-    localStorage.setItem('att_api', API_URL); localStorage.setItem('staff_pin', pin);
-    if ($('remember').checked) { localStorage.setItem('payroll_pw', pw); }
-  } catch (e) {}
-  $('pw').value = ''; $('setup-err').textContent = '';
-  if (!S.snap.data[S.month]) { S.month = S.snap.months[0]; }
-  render(); show('main');
-}
-function lock() {
-  S.snap = null; S.pw = '';
-  try { localStorage.removeItem('payroll_pw'); } catch (e) {}
-  $('pw').value = ''; show('setup');
-}
-
-// ---------------------------------------------------------------- the screens
-function people() {
-  var all = (S.snap.data[S.month] || {people: []}).people, q = S.q.trim().toLowerCase();
-  return all.filter(function (p) {
-    return (!S.group || p.group === S.group) && (!q || p.name.toLowerCase().indexOf(q) >= 0 || (p.role || '').toLowerCase().indexOf(q) >= 0);
+  if (!hasApi()) { $('login-err').textContent = t('needapi'); return; }
+  $('login-err').textContent = t('checking');
+  call('uiPayCheck', p).then(function (ok) {
+    if (!ok) { $('login-err').textContent = t('wrong'); return; }
+    PIN = p;
+    try {
+      localStorage.setItem('pay_api', API_URL);
+      if ($('remember').checked) { localStorage.setItem('pay_pin', p); } else { localStorage.removeItem('pay_pin'); }
+    } catch (e) {}
+    $('login-err').textContent = ''; $('pin').value = '';
+    enter();
+  }).catch(function (e) {
+    var m = msgOf(e);
+    if (m.indexOf('Wrong PIN') < 0 && m.indexOf('Too many') < 0 && m.indexOf('No address') < 0) { $('api-box').style.display = 'block'; $('login-err').textContent = t('badconn'); }
+    else { $('login-err').textContent = errText(e); }
   });
 }
-function payText(p) { return p.pay_type === 'Fixed' ? ('Fixed ' + money(p.fixed)) : (money(p.rate) + ' per hour'); }
+function logout() {
+  PIN = '';
+  try { localStorage.removeItem('pay_pin'); } catch (e) {}
+  go('login');
+}
+
+// ---------------------------------------------------------------- the month
+var updatedText = '';
+function ltr(text) {                                  // a date or a time must keep its order inside Arabic text
+  var b = document.createElement('bdi'); b.dir = 'ltr'; b.textContent = text; return b;
+}
+function showUpdated() {
+  var box = $('updated'); box.textContent = '';
+  if (!updatedText) { return; }
+  box.appendChild(document.createTextNode(t('updated') + ' '));
+  box.appendChild(ltr(updatedText));
+}
+function fillMonths() {
+  var sel = $('month'), keep = sel.value;
+  sel.innerHTML = '';
+  months.forEach(function (m) { var o = document.createElement('option'); o.value = m; o.textContent = monthName(m); sel.appendChild(o); });
+  if (months.indexOf(keep) >= 0) { sel.value = keep; }
+}
+function enter() {
+  go('main'); $('main-err').textContent = t('loading');
+  call('uiPayMonths', PIN).then(function (d) {
+    months = d.months; updatedText = d.updated;
+    fillMonths(); showUpdated(); $('main-err').textContent = '';
+    if (!months.length) { $('content').style.display = 'none'; $('empty').style.display = 'block'; return; }
+    $('empty').style.display = 'none';
+    loadMonth();
+  }).catch(function (e) {
+    if (msgOf(e).indexOf('Wrong PIN') >= 0 || msgOf(e).indexOf('Too many') >= 0) { go('login'); $('login-err').textContent = errText(e); return; }
+    $('main-err').textContent = errText(e);
+  });
+}
+function loadMonth() {
+  var ym = $('month').value;
+  if (!ym) { return; }
+  $('main-err').textContent = t('loading');
+  call('uiPayMonth', PIN, ym).then(function (d) {
+    current = d; group = ''; updatedText = d.updated;
+    $('main-err').textContent = ''; showUpdated();
+    $('content').style.display = 'block';
+    render();
+  }).catch(function (e) { $('main-err').textContent = errText(e); });
+}
 function render() {
-  var snap = S.snap;
-  $('pub').textContent = 'Published ' + snap.published + ' - a copy: later changes are not here';
-  var sel = $('month'); sel.innerHTML = '';
-  snap.months.forEach(function (ym) { var o = document.createElement('option'); o.value = ym; o.textContent = (snap.data[ym] || {}).title || ym; sel.appendChild(o); });
-  sel.value = S.month;
-  var g = '<span class="chip' + (S.group === '' ? ' on' : '') + '" onclick="setGroup(\'\')">All</span>';
-  snap.groups.forEach(function (name) { g += '<span class="chip' + (S.group === name ? ' on' : '') + '" onclick="setGroup(\'' + esc(name) + '\')">' + esc(name) + '</span>'; });
-  $('groups').innerHTML = g;
-  ['pay', 'att', 'staff'].forEach(function (t) {
-    $('tab-' + t).className = 'tab' + (S.tab === t ? ' on' : '');
-    $('c-' + t).style.display = S.tab === t ? 'block' : 'none';
-  });
-  if (S.tab === 'pay') { renderPay(); } else if (S.tab === 'att') { renderAtt(); } else { renderStaff(); }
-}
-function renderPay() {
-  var list = people(), t = {net: 0, paid: 0, ded: 0, extra: 0, sched: 0};
-  list.forEach(function (p) { t.net += p.f.net; t.paid += p.f.paid_hours; t.ded += p.f.deducted; t.extra += p.f.extra; t.sched += p.f.sched; });
-  var html = '<div class="card"><div class="tot"><div><b>' + money(t.net) + '</b><span>Net payable (' + list.length + ' people)</span></div>' +
-    '<div><b>' + hrs(t.paid) + ' h</b><span>Paid hours</span></div><div><b>' + hrs(t.ded) + ' h</b><span>Absence hours (deducted)</span></div>' +
-    '<div><b>' + hrs(t.extra) + ' h</b><span>Extra hours</span></div></div></div>';
-  if (!list.length) { html += '<div class="card sub">Nobody here for this month and filter.</div>'; }
-  list.forEach(function (p) {
-    html += '<div class="pcard' + (p.f.deducted > 0 ? ' ab' : '') + '" onclick="openPerson(' + p.id + ')"><div class="top"><div class="n" dir="auto">' + esc(p.name) +
-      '</div><div class="net">' + money(p.f.net) + '</div></div><div class="d">' + esc(p.role) + ' - ' + esc(p.group) + ' - ' + esc(payText(p)) + '</div>' +
-      '<div class="mini">Scheduled ' + hrs(p.f.sched) + ' h - Absent ' + hrs(p.f.deducted) + ' h - Extra ' + hrs(p.f.extra) + ' h - Paid ' + hrs(p.f.paid_hours) + ' h</div></div>';
-  });
-  $('c-pay').innerHTML = html;
-}
-function renderAtt() {
-  var list = people(), days = {};
-  list.forEach(function (p) { p.days.forEach(function (d) { days[d.d] = true; }); });
-  var dates = Object.keys(days).sort();
-  var html = '<div class="card sub">P present - L late - H partial - A absent - E excused - a dot = not marked, counted as present</div><div class="card scroll"><table class="grid"><tr><th>Name</th>';
-  dates.forEach(function (d) { html += '<th>' + Number(d.slice(8)) + '</th>'; });
-  html += '</tr>';
-  list.forEach(function (p) {
-    var by = {}; p.days.forEach(function (d) { by[d.d] = d; });
-    html += '<tr><td class="nm" dir="auto">' + esc(p.name) + '</td>';
-    dates.forEach(function (d) {
-      var x = by[d];
-      if (!x) { html += '<td></td>'; }
-      else if (x.as) { html += '<td class="sp">&middot;</td>'; }
-      else { html += '<td class="s' + LETTER[x.st] + '">' + LETTER[x.st] + (x.e ? '+' : '') + '</td>'; }
+  var rows = current.rows || [];
+  $('net').textContent = money(current.total ? current.total.net : 0);
+  $('sumline').textContent = rows.length + ' ' + t('employees') + '  |  ' + t('deduction') + ' ' + money(current.total ? current.total.deduction : 0);
+  var names = {};
+  rows.forEach(function (r) { names[r.group] = true; });
+  var gbox = $('groups'); gbox.innerHTML = '';
+  var list = [''].concat(Object.keys(names).filter(function (g) { return g; }));
+  if (list.length > 2) {
+    list.forEach(function (g) {
+      var b = document.createElement('button'); b.className = 'chip' + (group === g ? ' on' : ''); b.textContent = g ? groupName(g) : t('all');
+      b.onclick = function () { group = g; render(); }; gbox.appendChild(b);
     });
-    html += '</tr>';
+  }
+  var q = $('q').value.trim().toLowerCase();
+  var box = $('list'); box.innerHTML = '';
+  rows.filter(function (r) { return (!group || r.group === group) && (!q || r.name.toLowerCase().indexOf(q) >= 0); }).forEach(function (r) {
+    var row = document.createElement('div'); row.className = 'row person';
+    var left = document.createElement('div');
+    var n = document.createElement('div'); n.className = 'n'; n.dir = 'auto'; n.textContent = r.name; left.appendChild(n);
+    var sub = document.createElement('div'); sub.className = 'r'; sub.textContent = [r.role, groupName(r.group)].filter(function (x) { return x; }).join(' - '); left.appendChild(sub);
+    var m = document.createElement('div'); m.className = 'm num'; m.textContent = money(r.net);
+    row.appendChild(left); row.appendChild(m);
+    row.onclick = function () { openEmp(r.name, false); };
+    box.appendChild(row);
   });
-  $('c-att').innerHTML = html + '</table></div>';
 }
-function renderStaff() {
-  var q = S.q.trim().toLowerCase(), names = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-  var list = S.snap.staff.filter(function (s) { return (!S.group || s.group === S.group) && (!q || s.name.toLowerCase().indexOf(q) >= 0 || (s.role || '').toLowerCase().indexOf(q) >= 0); });
-  var html = '';
-  list.forEach(function (s) {
-    var week = s.week.map(function (h, i) { return h > 0 ? names[i] + ' ' + hrs(h) : ''; }).filter(function (x) { return x; }).join(' - ') || 'no weekly hours';
-    html += '<div class="pcard" style="cursor:default"><div class="top"><div class="n" dir="auto">' + esc(s.name) + '</div><div class="net">' + esc(payText(s)) + '</div></div>' +
-      '<div class="d">' + esc(s.role) + ' - ' + esc(s.group) + (s.active ? '' : ' - not active') + '</div><div class="mini">' + esc(week) + '</div></div>';
-  });
-  $('c-staff').innerHTML = html || '<div class="card sub">Nobody found.</div>';
-}
-function setMonth() { S.month = $('month').value; render(); }
-function setQuery() { S.q = $('q').value; render(); }
-function setGroup(g) { S.group = g; render(); }
-function setTab(t) { S.tab = t; render(); }
 
-function openPerson(id) {
-  var p = (S.snap.data[S.month].people || []).filter(function (x) { return x.id === id; })[0];
-  if (!p) { return; }
-  S.person = p;
-  var f = p.f, title = S.snap.data[S.month].title;
-  var rows = [['Scheduled hours', hrs(f.sched) + (f.overridden ? ' (typed by hand)' : '')], ['Absence hours (deducted)', hrs(f.deducted)], ['Excused hours (paid)', hrs(f.excused)],
-              ['Extra hours', hrs(f.extra)], ['Attended hours', hrs(f.attended)], ['Paid hours', hrs(f.paid_hours)], ['Full pay', money(f.full)],
-              ['Deduction (' + hrs(f.deducted) + ' h x ' + money(f.unit_rate) + ')', money(f.deduction)], ['Pay after deduction', money(f.base)],
-              ['Bonus', money(f.bonus)], ['Additions', money(f.additions)], ['Other deductions', money(f.penalty)]];
-  var html = '<div class="card"><h1 dir="auto">' + esc(p.name) + '</h1><div class="sub">' + esc(title) + ' - ' + esc(p.role) + ' - ' + esc(p.group) + ' - ' + esc(payText(p)) + '</div></div>';
-  html += '<div class="card"><table class="fig">';
-  rows.forEach(function (r) { html += '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; });
-  html += '<tr class="net-row"><td><b>NET PAYABLE</b></td><td>' + money(f.net) + '</td></tr></table>' + (f.note ? '<div class="sub" style="margin-top:8px">Note: ' + esc(f.note) + '</div>' : '') + '</div>';
-  html += '<div class="card scroll"><table><tr><th>Day</th><th>Status</th><th>Sched.</th><th>Attended</th><th>Absent</th><th>Extra</th><th>Late</th></tr>';
-  p.days.forEach(function (d) {
-    html += '<tr class="s' + (d.as ? 'p' : LETTER[d.st]) + '"><td>' + Number(d.d.slice(8)) + ' ' + esc(d.wd) + '</td><td>' + esc(d.st) + (d.as ? '*' : '') + '</td><td>' + hrs(d.s) + '</td><td>' + hrs(d.a) +
-      '</td><td>' + hrs(d.x) + '</td><td>' + hrs(d.e) + '</td><td>' + (d.l ? hrs(d.l) + ' min' : '') + '</td></tr>';
-  });
-  html += '</table><div class="sub" style="margin-top:6px">* not marked, counted as present</div></div>';
-  html += '<button class="btn t" onclick="shareStatement()">Share the statement</button><button class="btn g" onclick="copyStatement()">Copy the statement</button><div class="msg" id="p-msg" style="color:#0f766e"></div>';
-  $('person').innerHTML = html;
-  show('person');
+// ---------------------------------------------------------------- one employee
+function addFig(box, label, value, cls) {
+  var row = document.createElement('div'); row.className = 'row';
+  var a = document.createElement('span'); a.textContent = label;
+  var b = document.createElement('b'); b.className = 'num ' + (cls || ''); b.textContent = value;
+  row.appendChild(a); row.appendChild(b); box.appendChild(row);
 }
-function copyStatement() {
-  var text = S.person.statement;
-  var done = function () { $('p-msg').textContent = 'Copied - paste it in WhatsApp'; };
-  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { $('p-msg').textContent = 'Could not copy'; }); }
-  else { $('p-msg').textContent = 'Could not copy on this phone'; }
+function openEmp(name, again) {
+  empName = name;
+  if (!again) { $('e-name').textContent = name; }
+  call('uiPayEmployee', PIN, $('month').value, name).then(function (d) {
+    var r = d.row;
+    lastEmp = {row: r, days: d.days}; $('e-msg').textContent = '';
+    $('e-name').textContent = r.name;
+    $('e-sub').textContent = [r.role, groupName(r.group), monthName(r.ym)].filter(function (x) { return x; }).join(' - ');
+    $('e-net').textContent = money(r.net);
+    var f = $('e-fig'); f.innerHTML = '';
+    addFig(f, r.pay_type === 'Fixed' ? t('salary') : t('rate'), money(r.pay_type === 'Fixed' ? r.fixed : r.rate));
+    addFig(f, t('sched'), hrs(r.sched)); addFig(f, t('absence'), hrs(r.deducted)); addFig(f, t('excused'), hrs(r.excused));
+    addFig(f, t('extrah'), hrs(r.extra)); addFig(f, t('paid'), hrs(r.paid_hours));
+    addFig(f, t('full'), money(r.full)); addFig(f, t('ded'), money(r.deduction), Number(r.deduction) ? 'minus' : '');
+    addFig(f, t('bonus'), money(r.bonus), Number(r.bonus) ? 'plus' : ''); addFig(f, t('additions'), money(r.additions), Number(r.additions) ? 'plus' : '');
+    addFig(f, t('penalty'), money(r.penalty), Number(r.penalty) ? 'minus' : ''); addFig(f, t('netl'), money(r.net));
+    if (r.note) { addFig(f, t('note'), String(r.note)); }
+    var box = $('e-days'); box.innerHTML = '';
+    if (!d.days.length) { var e = document.createElement('div'); e.className = 'muted'; e.textContent = t('nodays'); box.appendChild(e); }
+    d.days.forEach(function (x) {
+      var row = document.createElement('div'); row.className = 'row';
+      var left = document.createElement('div');
+      var dd = document.createElement('div'); dd.appendChild(ltr(x.date)); left.appendChild(dd);
+      var parts = [];
+      if (x.late) { parts.push(t('late') + ' ' + hrs(x.late) + ' ' + t('min')); }
+      if (x.deducted) { parts.push(t('deducted') + ' ' + hrs(x.deducted) + ' ' + t('h')); }
+      if (x.extra) { parts.push(t('extra') + ' ' + hrs(x.extra) + ' ' + t('h')); }
+      var sub = document.createElement('div'); sub.className = 'muted'; sub.textContent = parts.join(' | '); left.appendChild(sub);
+      var tag = document.createElement('span'); tag.className = 'tag s-' + x.status; tag.textContent = lang === 'ar' ? (STATUS_AR[x.status] || x.status) : x.status;
+      row.appendChild(left); row.appendChild(tag); box.appendChild(row);
+    });
+    go('emp');
+  }).catch(function (e) { go('main'); $('main-err').textContent = errText(e); });
 }
-function shareStatement() {
-  if (navigator.share) { navigator.share({title: S.person.name, text: S.person.statement}).catch(function () {}); }
-  else { copyStatement(); }
+function back() { go('main'); }
+
+// ---------------------------------------------------------------- WhatsApp (the text is made here from what is on the screen)
+function dayLine(x) {
+  var parts = [];
+  if (x.late) { parts.push(t('late') + ' ' + hrs(x.late) + ' ' + t('min')); }
+  if (x.deducted) { parts.push(t('deducted') + ' ' + hrs(x.deducted) + ' ' + t('h')); }
+  if (x.extra) { parts.push(t('extra') + ' ' + hrs(x.extra) + ' ' + t('h')); }
+  var st = lang === 'ar' ? (STATUS_AR[x.status] || x.status) : x.status;
+  return x.date + '  ' + st + (parts.length ? ' (' + parts.join(' | ') + ')' : '');
+}
+function statementText(r, days) {
+  var L = [t('stmt') + ' - ' + r.name, monthName(r.ym) + (r.role ? ' - ' + r.role : ''), ''];
+  L.push((r.pay_type === 'Fixed' ? t('salary') : t('rate')) + ': ' + money(r.pay_type === 'Fixed' ? r.fixed : r.rate));
+  L.push(t('sched') + ': ' + hrs(r.sched));
+  L.push(t('absence') + ': ' + hrs(r.deducted));
+  if (Number(r.excused)) { L.push(t('excused') + ': ' + hrs(r.excused)); }
+  if (Number(r.extra)) { L.push(t('extrah') + ': ' + hrs(r.extra)); }
+  L.push(t('paid') + ': ' + hrs(r.paid_hours));
+  L.push(t('full') + ': ' + money(r.full));
+  if (Number(r.deduction)) { L.push(t('ded') + ': -' + money(r.deduction)); }
+  if (Number(r.bonus)) { L.push(t('bonus') + ': +' + money(r.bonus)); }
+  if (Number(r.additions)) { L.push(t('additions') + ': +' + money(r.additions)); }
+  if (Number(r.penalty)) { L.push(t('penalty') + ': -' + money(r.penalty)); }
+  L.push('*' + t('netl') + ': ' + money(r.net) + '*');
+  if (r.note) { L.push(t('note') + ': ' + r.note); }
+  if (days.length) { L.push(''); L.push(t('days') + ':'); days.slice(0, 40).forEach(function (x) { L.push(dayLine(x)); }); }
+  return L.join('\n');
+}
+function monthText() {
+  var q = $('q').value.trim().toLowerCase(), net = 0;
+  var rows = (current.rows || []).filter(function (r) { return (!group || r.group === group) && (!q || r.name.toLowerCase().indexOf(q) >= 0); });
+  var L = [t('title') + ' - ' + monthName(current.ym) + (group ? ' - ' + groupName(group) : ''), ''];
+  rows.forEach(function (r) { net += Number(r.net) || 0; L.push(r.name + ': ' + money(r.net)); });
+  L.push(''); L.push('*' + t('total') + ': ' + money(net) + '*');
+  return L.join('\n');
+}
+function openWhatsApp(text) { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
+function shareEmp() { if (lastEmp) { openWhatsApp(statementText(lastEmp.row, lastEmp.days)); } }
+function shareMonth() { if (current.rows && current.rows.length) { openWhatsApp(monthText()); } }
+function copyEmp() {
+  if (!lastEmp) { return; }
+  var text = statementText(lastEmp.row, lastEmp.days), box = $('e-msg');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { box.textContent = t('copied'); }, function () { box.textContent = t('cantcopy'); });
+  } else { box.textContent = t('cantcopy'); }
 }
 
 // ---------------------------------------------------------------- start
+applyLang();
 if (!hasApi()) { $('api-box').style.display = 'block'; }
-if (!localStorage.getItem('staff_pin')) { $('pin-box').style.display = 'block'; }
-S.month = '';
-show('setup');
-if (hasApi() && localStorage.getItem('staff_pin') && localStorage.getItem('payroll_pw')) { openPayroll(); }
+if (PIN && hasApi()) {
+  call('uiPayCheck', PIN).then(function (ok) { if (ok) { enter(); } else { go('login'); } }).catch(function (e) { go('login'); $('login-err').textContent = errText(e); });
+} else {
+  go('login');
+}
 </script>
 </body>
 </html>
