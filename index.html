@@ -40,6 +40,14 @@ td:first-child,th:first-child{text-align:left;word-break:break-word}
 #syncbar{position:fixed;left:0;right:0;bottom:0;padding:7px 10px;font-size:14px;text-align:center;background:#fff;border-top:1px solid #ddd;display:none;color:#555}
 #syncbar.bad{color:#b91c1c;background:#fee2e2}
 body{padding-bottom:40px}
+.mgr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;padding:2px 0 12px;border-bottom:1px solid #eee}
+.mgr .info{grid-column:1/-1;font-size:13px;color:#444}
+.mgr button{border:0;border-radius:10px;padding:10px 6px;font-size:14px;font-weight:700;color:#fff;cursor:pointer}
+.mgr .ph{background:#e5e7eb;color:#374151;min-width:46px}
+#mg-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:14px;color:#444}
+#mg-bar button{border:0;border-radius:9px;padding:8px 12px;background:#e5e7eb;color:#374151;font-size:14px;font-weight:700;cursor:pointer}
+.overlay{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px}
 </style>
 </head>
 <body>
@@ -73,6 +81,20 @@ body{padding-bottom:40px}
     <label>Monthly report</label><input type="month" id="ym">
     <button class="btn B" onclick="startReport()">Show the report</button>
   </div>
+  <div class="card" id="mgr-card">
+    <div id="mgr-off"><button class="btn G" onclick="mgOpen()">Manager tools</button>
+      <div class="sub">Reports for the parents and the subscriptions. Needs the manager PIN.</div></div>
+    <div id="mgr-on" style="display:none">
+      <div class="sub" style="font-weight:700;color:#166534">Manager tools are ON</div>
+      <label>Report language</label>
+      <select id="mg-lang" onchange="mgSaveOpts()"><option value="ar">&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;</option><option value="en">English</option></select>
+      <label><input type="checkbox" id="mg-sub" checked style="width:auto;margin-right:8px" onchange="mgSaveOpts()">Write the subscription in the report</label>
+      <label>Country code for numbers that start with 0</label>
+      <input id="mg-cc" type="text" inputmode="numeric" onchange="mgSaveOpts()">
+      <div class="sub">They appear in "List of all players", for the month of the date you choose.</div>
+      <button class="btn G" onclick="mgLock()">Lock the manager tools</button>
+    </div>
+  </div>
   <div class="msg" id="home-err"></div>
 </div>
 
@@ -98,6 +120,7 @@ body{padding-bottom:40px}
   <h1 id="l-title"></h1>
   <div class="card"><div class="sub" id="counts"></div><div class="msg" id="l-err"></div>
     <div class="sub">P present &nbsp; L late &nbsp; A absent &nbsp; E excused &nbsp; (tap again to clear)</div>
+    <div id="mg-bar"></div>
     <div id="rows"></div></div>
   <button class="btn P" id="rest-btn" onclick="rest()">Mark the rest Present</button>
   <button class="btn G" onclick="go('home')">Home</button>
@@ -111,6 +134,21 @@ body{padding-bottom:40px}
 </div>
 
 </div>
+<div id="mg-modal" class="overlay" onclick="if (event.target === this) mgClose()"><div class="sheet">
+  <div style="font-size:19px;font-weight:800;margin-bottom:6px">Manager PIN</div>
+  <input id="mg-pin" type="password" autocomplete="off">
+  <label><input type="checkbox" id="mg-rem" style="width:auto;margin-right:8px">Remember on this phone</label>
+  <div class="msg" id="mg-err"></div>
+  <div class="two"><button class="btn G" onclick="mgClose()">Cancel</button><button class="btn B" onclick="mgUnlock()">Unlock</button></div>
+</div></div>
+<div id="ph-modal" class="overlay" onclick="if (event.target === this) phClose()"><div class="sheet">
+  <div style="font-size:19px;font-weight:800;margin-bottom:6px" id="ph-name"></div>
+  <label for="ph-input">Parent phone</label>
+  <input id="ph-input" type="tel" inputmode="tel" autocomplete="off" dir="ltr" placeholder="01012345678">
+  <div class="sub">Without a number WhatsApp opens and you choose the person yourself.</div>
+  <div class="msg" id="ph-err"></div>
+  <div class="two"><button class="btn G" onclick="phClose()">Cancel</button><button class="btn B" onclick="phSave()">Save</button></div>
+</div></div>
 <div id="syncbar"></div>
 <script>
 // The server address (the web app link that ends with /exec) can come from three places - you need only ONE of them:
@@ -195,6 +233,7 @@ function flush() {
   sending = true; showSync(false);
   call('uiMarkBatch', PIN, first.date, first.session, batch.map(function (b) { return {id: b.id, status: b.status}; })).then(function () {
     sending = false; failures = 0; showSync(false); flush();
+    if (MG.on && !sending && !outbox.length && $('v-list').style.display === 'block') { setTimeout(mgLoad, 400); }
   }).catch(function (e) {
     sending = false; outbox = batch.concat(outbox);
     if (String(e && e.message).indexOf('Wrong PIN') >= 0) { showSync(true); go('login'); return; }
@@ -291,6 +330,7 @@ function startList() {
     $('l-title').textContent = ctx.session + ' - ' + ctx.date;
     $('l-err').textContent = '';
     renderList(); go('list');
+    if (MG.on) { mgLoad(); }
   }).catch(function (e) { $('home-err').textContent = errText(e); });
 }
 function readHomeIfHome() { if ($('v-home').style.display === 'block') { readHome(); } }
@@ -309,7 +349,9 @@ function renderList() {
       chips.appendChild(b);
     });
     row.appendChild(chips); box.appendChild(row);
+    if (MG.on) { box.appendChild(mgLine(p)); }
   });
+  mgBar();
   $('counts').textContent = 'Present ' + c.Present + '  |  Late ' + c.Late + '  |  Absent ' + c.Absent + '  |  Excused ' + c.Excused + '  |  Not marked ' + c.None;
 }
 function setMark(p, status) {
@@ -360,9 +402,140 @@ function startReport() {
   }).catch(function (e) { $('home-err').textContent = errText(e); });
 }
 
+// ---------------------------------------------------------------- manager tools (a report for the parents, paid or not paid)
+var MG = {on: false, pin: '', ym: '', rows: [], sessions: 0, phoneFor: null};
+var MG_CLUB = {ar: 'نادي المعادي - قسم التنس', en: 'Maadi Club - Tennis Department'};
+var MG_MONTHS = {ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+                 en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']};
+var MG_T = {
+  ar: {title: 'تقرير حضور اللاعب', month: 'الشهر', n: 'عدد الحصص المسجلة', none: 'لا توجد حصص مسجلة هذا الشهر', p: 'حضر', l: 'تأخر', a: 'غاب', e: 'بعذر', pct: 'نسبة الحضور',
+       absent: 'أيام الغياب', late: 'أيام التأخير', sub: 'اشتراك', paid: 'مسدد ✅', unpaid: 'غير مسدد ❌ برجاء السداد', sep: '، '},
+  en: {title: 'Attendance report of the player', month: 'Month', n: 'Sessions marked', none: 'No sessions were marked this month', p: 'Present', l: 'Late', a: 'Absent', e: 'Excused', pct: 'Attendance',
+       absent: 'Absent on', late: 'Late on', sub: 'Subscription', paid: 'Paid ✅', unpaid: 'Not paid ❌ please pay', sep: ', '}
+};
+function mgLang() { return $('mg-lang').value === 'en' ? 'en' : 'ar'; }
+function mgMonthName(ym, l) { l = l || 'en'; return MG_MONTHS[l][Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4); }
+function mgErr(e) {
+  var m = String((e && e.message) || e);
+  if (m.indexOf('Wrong PIN') >= 0) { return 'Wrong manager PIN'; }
+  if (m.indexOf('Too many') >= 0) { return 'Too many wrong attempts - try again in 15 minutes'; }
+  if (m.indexOf('No address') >= 0) { return 'The server address is missing'; }
+  return 'No connection - check the internet and try again';
+}
+function mgPost(api, data) { data.key = MG.pin; return post(api, data); }
+function mgShow() { $('mgr-off').style.display = MG.on ? 'none' : 'block'; $('mgr-on').style.display = MG.on ? 'block' : 'none'; }
+function mgOpts() {
+  try { $('mg-lang').value = localStorage.getItem('mg_lang') || 'ar'; $('mg-sub').checked = localStorage.getItem('mg_sub') !== '0'; $('mg-cc').value = localStorage.getItem('mg_cc') || '20'; }
+  catch (e) { $('mg-cc').value = '20'; }
+}
+function mgSaveOpts() {
+  try { localStorage.setItem('mg_lang', mgLang()); localStorage.setItem('mg_sub', $('mg-sub').checked ? '1' : '0'); localStorage.setItem('mg_cc', ($('mg-cc').value || '20').replace(/\D/g, '') || '20'); } catch (e) {}
+}
+function mgOpen() { $('mg-err').textContent = ''; $('mg-pin').value = ''; $('mg-modal').style.display = 'flex'; }
+function mgClose() { $('mg-modal').style.display = 'none'; }
+function mgUnlock() {
+  var p = ($('mg-pin').value || '').trim();
+  if (!p) { return; }
+  $('mg-err').textContent = 'Checking...';
+  post('mgr_check', {key: p}).then(function () {
+    MG.pin = p; MG.on = true;
+    try { if ($('mg-rem').checked) { localStorage.setItem('mgr_pin', p); } } catch (e) {}
+    mgClose(); mgShow();
+  }).catch(function (e) { $('mg-err').textContent = mgErr(e); });
+}
+function mgLock() {
+  MG.on = false; MG.pin = ''; MG.rows = [];
+  try { localStorage.removeItem('mgr_pin'); } catch (e) {}
+  mgShow(); if ($('v-list').style.display === 'block') { renderList(); }
+}
+function mgRow(id) { return MG.rows.filter(function (r) { return r.id === id; })[0]; }
+function mgLoad() {
+  if (!MG.on) { return; }
+  MG.ym = (ctx.date || '').slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(MG.ym)) { return; }
+  mgPost('mgr_month', {ym: MG.ym}).then(function (d) {
+    MG.rows = d.rows; MG.sessions = d.sessions;
+    if ($('v-list').style.display === 'block') { renderList(); }
+  }).catch(function (e) {
+    $('l-err').textContent = mgErr(e);
+    if (String((e && e.message) || '').indexOf('Wrong PIN') >= 0) { mgLock(); }
+  });
+}
+function mgBar() {
+  var bar = $('mg-bar'); bar.innerHTML = '';
+  if (!MG.on) { return; }
+  var t = document.createElement('span'); t.textContent = 'Manager: ' + (MG.ym ? mgMonthName(MG.ym) : '...') + (MG.rows.length ? '  -  ' + MG.sessions + ' sessions' : '');
+  var b = document.createElement('button'); b.textContent = 'Refresh'; b.onclick = mgLoad;
+  bar.appendChild(t); bar.appendChild(b);
+}
+function mgLine(p) {
+  var r = mgRow(p.id), box = document.createElement('div'); box.className = 'mgr';
+  var info = document.createElement('div'); info.className = 'info';
+  if (!r) { info.textContent = 'Loading the numbers...'; box.appendChild(info); return box; }
+  info.textContent = 'P ' + r.present + '   L ' + r.late + '   A ' + r.absent + '   E ' + r.excused + '   -   ' + (r.percent === null || r.percent === undefined ? '-' : r.percent + '%');
+  box.appendChild(info);
+  var paid = document.createElement('button'); paid.textContent = r.paid ? 'Paid ✓' : 'Not paid ✗'; paid.style.background = r.paid ? '#16a34a' : '#dc2626';
+  paid.onclick = function () { mgToggle(p.id); }; box.appendChild(paid);
+  var rep = document.createElement('button'); rep.textContent = 'Send report'; rep.style.background = '#25d366';
+  rep.onclick = function () { mgSend(p.id); }; box.appendChild(rep);
+  var ph = document.createElement('button'); ph.className = 'ph'; ph.textContent = r.phone ? '☎' : '+☎';
+  ph.onclick = function () { phOpen(p.id); }; box.appendChild(ph);
+  return box;
+}
+function mgToggle(id) {
+  var r = mgRow(id); if (!r) { return; }
+  var want = !r.paid; r.paid = want; renderList();                       // shown at once, and put back if the server refuses
+  mgPost('mgr_set_paid', {ym: MG.ym, player_id: id, paid: want}).catch(function (e) {
+    r.paid = !want; renderList(); $('l-err').textContent = mgErr(e) + ' - not saved';
+  });
+}
+function mgDay(x) { return x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + (x.s && x.s !== 'Training' ? ' (' + x.s + ')' : ''); }
+function mgReport(r) {
+  var l = mgLang(), T = MG_T[l], n = r.present + r.late + r.absent + r.excused, L = [];
+  L.push(T.title + ': ' + r.name);
+  L.push(T.month + ': ' + mgMonthName(MG.ym, l));
+  if (!n) { L.push(T.none); }
+  else {
+    L.push(T.n + ': ' + n);
+    L.push(T.p + ': ' + r.present + '  |  ' + T.l + ': ' + r.late + '  |  ' + T.a + ': ' + r.absent + '  |  ' + T.e + ': ' + r.excused);
+    if (r.percent !== null && r.percent !== undefined) { L.push(T.pct + ': ' + r.percent + '%'); }
+    if (r.absent_days.length) { L.push(T.absent + ': ' + r.absent_days.map(mgDay).join(T.sep)); }
+    if (r.late_days.length) { L.push(T.late + ': ' + r.late_days.map(mgDay).join(T.sep)); }
+  }
+  if ($('mg-sub').checked) { L.push(T.sub + ' ' + mgMonthName(MG.ym, l) + ': ' + (r.paid ? T.paid : T.unpaid)); }
+  L.push(MG_CLUB[l]);
+  return L.join('\n');
+}
+function mgIntl(phone) {
+  var raw = String(phone || '').trim(); if (!raw) { return ''; }
+  var cc = (($('mg-cc').value || '20').replace(/\D/g, '')) || '20', d = raw.replace(/\D/g, '');
+  if (raw.charAt(0) === '+') { return d; }
+  if (d.indexOf('00') === 0) { return d.slice(2); }
+  if (d.charAt(0) === '0') { return cc + d.slice(1); }
+  return d;
+}
+function mgSend(id) {
+  var r = mgRow(id); if (!r) { return; }
+  if (sending || outbox.length) { $('l-err').textContent = 'Wait a moment: the marks are still being saved, then press again'; return; }
+  $('l-err').textContent = '';
+  window.open('https://wa.me/' + mgIntl(r.phone) + '?text=' + encodeURIComponent(mgReport(r)), '_blank');
+}
+function phOpen(id) { var r = mgRow(id); if (!r) { return; } MG.phoneFor = id; $('ph-name').textContent = r.name; $('ph-input').value = r.phone || ''; $('ph-err').textContent = ''; $('ph-modal').style.display = 'flex'; }
+function phClose() { $('ph-modal').style.display = 'none'; MG.phoneFor = null; }
+function phSave() {
+  var r = mgRow(MG.phoneFor); if (!r) { return; }
+  mgPost('mgr_set_phone', {player_id: r.id, phone: ($('ph-input').value || '').trim()}).then(function (d) { r.phone = d.phone; phClose(); renderList(); })
+    .catch(function (e) { $('ph-err').textContent = mgErr(e); });
+}
+
 // ---------------------------------------------------------------- start
 $('date').value = today();
 $('ym').value = today().slice(0, 7);
+mgOpts(); mgShow();
+try {
+  var savedMgr = localStorage.getItem('mgr_pin');
+  if (savedMgr && hasApi()) { post('mgr_check', {key: savedMgr}).then(function () { MG.pin = savedMgr; MG.on = true; mgShow(); }).catch(function () {}); }
+} catch (e) {}
 if (!hasApi()) { $('api-box').style.display = 'block'; }
 if (PIN && hasApi()) {
   call('uiCheck', PIN).then(function (ok) { go(ok ? 'home' : 'login'); }).catch(function () { go('home'); });
