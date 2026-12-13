@@ -48,9 +48,20 @@ body{padding-bottom:40px}
 #mg-bar button{border:0;border-radius:9px;padding:8px 12px;background:#e5e7eb;color:#374151;font-size:14px;font-weight:700;cursor:pointer}
 .overlay{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:10}
 .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px}
+.appbar{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#065f46,#16a34a);color:#fff;padding:12px 16px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px #0003}
+.who{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.who .n{flex:1;min-width:0}
+.av{width:44px;height:44px;border-radius:50%;background:#d1fae5 center/cover no-repeat;color:#065f46;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:16px;overflow:hidden}
+.av.big{width:124px;height:124px;font-size:44px;margin:0 auto 8px;box-shadow:0 3px 10px #0003;cursor:pointer}
+.pf h2{margin:6px 0 2px;text-align:center;word-break:break-word}
+.pf .sub{text-align:center;margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee;font-size:16px}
+.kv b{word-break:break-word;text-align:right}
+textarea{font-size:17px;padding:11px;width:100%;margin:6px 0;border-radius:10px;border:1px solid #ccc;background:#fff;font-family:inherit}
 </style>
 </head>
 <body>
+<div class="appbar"><span style="font-size:22px">&#127934;</span><span>Maadi Tennis</span></div>
 <div class="wrap">
 
 <div id="v-login" class="view">
@@ -103,7 +114,8 @@ body{padding-bottom:40px}
   <div id="quick">
     <div class="card">
       <div class="sub" id="prog"></div><div class="bar"><div id="fill"></div></div>
-      <div class="big" id="name" dir="auto">...</div><div class="sub" id="cur"></div>
+      <div class="av big" id="q-avatar" onclick="openProfile(queue[qi] && queue[qi].id)"></div>
+      <div class="big" id="name" dir="auto" style="margin-top:6px">...</div><div class="sub" id="cur"></div>
       <div class="msg" id="q-err"></div>
       <button class="btn P" onclick="pick('Present')">Present</button>
       <button class="btn L" onclick="pick('Late')">Late</button>
@@ -124,6 +136,22 @@ body{padding-bottom:40px}
     <div id="rows"></div></div>
   <button class="btn P" id="rest-btn" onclick="rest()">Mark the rest Present</button>
   <button class="btn G" onclick="go('home')">Home</button>
+</div>
+
+<div id="v-profile" class="view">
+  <button class="btn G" onclick="profBack()">&lt; Back</button>
+  <div class="card pf" id="pf-card"></div>
+  <div class="card" id="pf-edit" style="display:none">
+    <div style="font-weight:700;margin-bottom:4px">Edit (manager)</div>
+    <label for="pf-reg">Registration no.</label><input id="pf-reg" type="text" autocomplete="off">
+    <label for="pf-link">Federation page link</label><input id="pf-link" type="url" dir="ltr" autocomplete="off" placeholder="https://...">
+    <label for="pf-notes">Notes (only the manager sees them)</label><textarea id="pf-notes" rows="3"></textarea>
+    <input id="pf-file" type="file" accept="image/*" style="display:none" onchange="pfPhoto(this)">
+    <button class="btn G" onclick="$('pf-file').click()">Take or choose a photo</button>
+    <button class="btn G" onclick="pfRemovePhoto()">Remove the photo</button>
+    <button class="btn B" onclick="pfSave()">Save</button>
+  </div>
+  <div class="msg" id="pf-msg"></div>
 </div>
 
 <div id="v-report" class="view">
@@ -249,7 +277,7 @@ function localCounts() {
 }
 
 function go(view) {
-  ['login', 'home', 'quick', 'list', 'report'].forEach(function (v) { $('v-' + v).style.display = (v === view) ? 'block' : 'none'; });
+  ['login', 'home', 'quick', 'list', 'report', 'profile'].forEach(function (v) { $('v-' + v).style.display = (v === view) ? 'block' : 'none'; });
   window.scrollTo(0, 0);
 }
 function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -296,13 +324,13 @@ function startQuick() {
     go('quick');
     if (!queue.length) { finish(d.players.length ? 'Everyone is already marked.' : 'No players yet - add them in the program on the computer, then sync.'); return; }
     $('quick').style.display = 'block'; $('end').style.display = 'none';
-    showQ();
+    showQ(); loadThumbs();
   }).catch(function (e) { $('home-err').textContent = errText(e); if (String(e && e.message).indexOf('Wrong PIN') >= 0) { go('login'); } });
 }
 function showQ() {
   if (qi >= queue.length) { finish(localCounts()); return; }
   var p = queue[qi];
-  $('name').textContent = p.name;
+  $('name').textContent = p.name; setAv($('q-avatar'), p);
   $('prog').textContent = (qi + 1) + ' of ' + queue.length;
   $('cur').textContent = p.status ? ('Marked now: ' + p.status) : 'Not marked yet';
   $('fill').style.width = (qi * 100 / queue.length) + '%';
@@ -330,6 +358,7 @@ function startList() {
     $('l-title').textContent = ctx.session + ' - ' + ctx.date;
     $('l-err').textContent = '';
     renderList(); go('list');
+    loadThumbs();
     if (MG.on) { mgLoad(); }
   }).catch(function (e) { $('home-err').textContent = errText(e); });
 }
@@ -341,7 +370,9 @@ function renderList() {
   players.forEach(function (p) {
     c[p.status || 'None']++;
     var row = document.createElement('div'); row.className = 'row';
-    var n = document.createElement('div'); n.className = 'n'; n.dir = 'auto'; n.textContent = p.name; row.appendChild(n);
+    var who = document.createElement('div'); who.className = 'who'; who.onclick = function () { openProfile(p.id); };
+    var n = document.createElement('div'); n.className = 'n'; n.dir = 'auto'; n.textContent = p.name;
+    who.appendChild(avEl(p)); who.appendChild(n); row.appendChild(who);
     var chips = document.createElement('div'); chips.className = 'chips';
     ST.forEach(function (s) {
       var b = document.createElement('button'); b.className = 'chip ' + s[1] + (p.status === s[0] ? ' on' : ''); b.textContent = s[1];
@@ -402,6 +433,121 @@ function startReport() {
   }).catch(function (e) { $('home-err').textContent = errText(e); });
 }
 
+// ---------------------------------------------------------------- the profile of a player (photo, registration number, the page at the federation)
+var PF = {id: null, from: 'list', data: null, draft: {}, remove: false, thumbs: {}, loaded: false, av: null};
+function initials(name) { var w = String(name || '').trim().split(/\s+/); return ((w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase(); }
+function setAv(el, p, photo) {
+  var src = photo || PF.thumbs[p.id];
+  if (src) { el.style.backgroundImage = 'url("' + src + '")'; el.textContent = ''; }
+  else { el.style.backgroundImage = 'none'; el.textContent = initials(p.name); }
+}
+function avEl(p) { var a = document.createElement('div'); a.className = 'av'; setAv(a, p); return a; }
+function loadThumbs(force) {
+  if (PF.loaded && !force) { return; }
+  post('prof_thumbs', {}).then(function (d) {
+    PF.thumbs = d.thumbs || {}; PF.loaded = true;
+    if ($('v-list').style.display === 'block') { renderList(); }
+    if ($('v-quick').style.display === 'block' && qi < queue.length) { showQ(); }
+  }).catch(function () {});
+}
+function openProfile(id) {
+  if (!id) { return; }
+  PF.id = id; PF.draft = {}; PF.remove = false; PF.data = null;
+  PF.from = $('v-quick').style.display === 'block' ? 'quick' : 'list';
+  $('pf-msg').textContent = ''; $('pf-card').innerHTML = ''; $('pf-edit').style.display = 'none';
+  go('profile');
+  post('prof_get', {player_id: id, mkey: MG.on ? MG.pin : undefined}).then(function (d) { PF.data = d; renderProfile(); })
+    .catch(function (e) {
+      $('pf-msg').textContent = errText(e);
+      if (String((e && e.message) || '').indexOf('Wrong PIN') >= 0) { go('login'); }
+    });
+}
+function profBack() {
+  go(PF.from);
+  if (PF.from === 'list') { renderList(); } else if (qi < queue.length) { showQ(); }
+}
+function kvRow(card, label, value) {
+  var r = document.createElement('div'); r.className = 'kv';
+  var a = document.createElement('span'); a.textContent = label; var b = document.createElement('b'); b.textContent = value;
+  r.appendChild(a); r.appendChild(b); card.appendChild(r);
+}
+function okLink(l) { return /^https?:\/\/\S+$/i.test(String(l || '')); }
+function renderProfile() {
+  var d = PF.data, card = $('pf-card'); card.innerHTML = '';
+  var av = document.createElement('div'); av.className = 'av big'; setAv(av, {id: d.id, name: d.name}, d.photo); card.appendChild(av); PF.av = av;
+  var h = document.createElement('h2'); h.dir = 'auto'; h.textContent = d.name; card.appendChild(h);
+  var sub = document.createElement('div'); sub.className = 'sub';
+  sub.textContent = d.birth_year ? ('Born ' + d.birth_year + '  -  age ' + (new Date().getFullYear() - Number(d.birth_year))) : '';
+  card.appendChild(sub);
+  kvRow(card, 'Registration no.', d.reg || '-');
+  if (okLink(d.link)) {
+    var b = document.createElement('button'); b.className = 'btn B'; b.textContent = 'Open the federation page'; b.onclick = openFed; card.appendChild(b);
+  } else {
+    var none = document.createElement('div'); none.className = 'sub'; none.textContent = MG.on ? 'No federation link yet: add it below.' : 'No federation link yet.'; card.appendChild(none);
+  }
+  if (MG.on && d.manager) {
+    if (d.notes) { kvRow(card, 'Notes', d.notes); }
+    $('pf-reg').value = d.reg || ''; $('pf-link').value = d.link || ''; $('pf-notes').value = d.notes || '';
+    $('pf-edit').style.display = 'block';
+  }
+}
+function openFed() {
+  var l = (PF.data && PF.data.link) || '';
+  if (okLink(l)) { window.open(l, '_blank', 'noopener'); }
+}
+function squareJpeg(img, size, q) {
+  var c = document.createElement('canvas'); c.width = size; c.height = size;
+  var s = Math.min(img.width, img.height);
+  c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+  return c.toDataURL('image/jpeg', q);
+}
+function fitJpeg(img, size, q, max) {
+  var d = squareJpeg(img, size, q);
+  while (d.length > max && q > 0.35) { q -= 0.1; d = squareJpeg(img, size, q); }
+  return d.length > max ? '' : d;
+}
+function pfPhoto(input) {
+  var f = input.files && input.files[0]; if (!f) { return; }
+  $('pf-msg').textContent = 'Preparing the photo...';
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var photo = fitJpeg(img, 320, 0.78, 44000), thumb = fitJpeg(img, 96, 0.72, 8500);
+      if (!photo || !thumb) { $('pf-msg').textContent = 'This photo could not be made small enough. Try another one.'; return; }
+      PF.draft = {photo: photo, thumb: thumb}; PF.remove = false;
+      if (PF.av) { setAv(PF.av, {id: PF.id, name: PF.data.name}, photo); }
+      $('pf-msg').textContent = 'The photo is ready. Press Save.';
+    };
+    img.onerror = function () { $('pf-msg').textContent = 'This file is not a picture.'; };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+  try { input.value = ''; } catch (e) {}
+}
+function pfRemovePhoto() {
+  PF.draft = {}; PF.remove = true;
+  if (PF.av) { PF.av.style.backgroundImage = 'none'; PF.av.textContent = initials(PF.data.name); }
+  $('pf-msg').textContent = 'The photo will be removed when you press Save.';
+}
+function pfSave() {
+  var link = ($('pf-link').value || '').trim();
+  if (link && !okLink(link)) { $('pf-msg').textContent = 'The link must start with http:// or https://'; return; }
+  var data = {player_id: PF.id, mkey: MG.pin, reg: ($('pf-reg').value || '').trim(), link: link, notes: $('pf-notes').value || ''};
+  if (PF.draft.photo) { data.photo = PF.draft.photo; data.thumb = PF.draft.thumb; }
+  if (PF.remove) { data.photo = ''; data.thumb = ''; }
+  $('pf-msg').textContent = 'Saving...';
+  post('prof_save', data).then(function () {
+    if ('thumb' in data) { if (data.thumb) { PF.thumbs[PF.id] = data.thumb; } else { delete PF.thumbs[PF.id]; } }
+    PF.draft = {}; PF.remove = false;
+    openProfile(PF.id);
+    $('pf-msg').textContent = 'Saved \u2713';
+  }).catch(function (e) {
+    $('pf-msg').textContent = mgErr(e);
+    if (String((e && e.message) || '').indexOf('wrong manager key') >= 0) { mgLock(); }
+  });
+}
+
 // ---------------------------------------------------------------- manager tools (a report for the parents, paid or not paid)
 var MG = {on: false, pin: '', ym: '', rows: [], sessions: 0, phoneFor: null};
 var MG_CLUB = {ar: 'نادي المعادي - قسم التنس', en: 'Maadi Club - Tennis Department'};
@@ -417,7 +563,7 @@ function mgLang() { return $('mg-lang').value === 'en' ? 'en' : 'ar'; }
 function mgMonthName(ym, l) { l = l || 'en'; return MG_MONTHS[l][Number(ym.slice(5, 7)) - 1] + ' ' + ym.slice(0, 4); }
 function mgErr(e) {
   var m = String((e && e.message) || e);
-  if (m.indexOf('Wrong PIN') >= 0) { return 'Wrong manager PIN'; }
+  if (m.indexOf('Wrong PIN') >= 0 || m.indexOf('wrong manager key') >= 0) { return 'Wrong manager PIN'; }
   if (m.indexOf('Too many') >= 0) { return 'Too many wrong attempts - try again in 15 minutes'; }
   if (m.indexOf('No address') >= 0) { return 'The server address is missing'; }
   return 'No connection - check the internet and try again';
